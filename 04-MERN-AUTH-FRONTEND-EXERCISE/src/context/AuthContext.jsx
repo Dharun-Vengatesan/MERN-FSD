@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { currentUser, loginUser, logoutUser, registerUser } from "../api/authApi";
 import { setUnauthorizedHandler } from "../api/axiosClient";
 
@@ -8,15 +9,16 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState("loading");
   const [sessionMessage, setSessionMessage] = useState("");
+  const navigate = useNavigate();
 
   const expireSession = useCallback(function() {
     setUser(null);
     setStatus("guest");
     setSessionMessage("Session expired. Please log in again.");
     if (window.location.pathname !== "/login" && window.location.pathname !== "/register") {
-      window.location.assign("/login");
+      navigate("/login", { replace: true });
     }
-  }, []);
+  }, [navigate]);
 
   useEffect(function() {
     setUnauthorizedHandler(function() {
